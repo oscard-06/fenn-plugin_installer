@@ -417,7 +417,7 @@ def parse_plugin_detail(raw: Any, now_ms: int | None = None) -> PluginDetail:
                 PluginVersion(
                     version=ver["version"].lstrip("vV"),
                     at=_as_int(ver.get("at")),
-                    commit=str(ver["commit"]) if isinstance(ver["commit"], str) else None,
+                    commit=str(ver.get("commit")) if isinstance(ver.get("commit"), str) else None,
                     changes=str(ver.get("changes") or "").strip(),
                 )
             )
