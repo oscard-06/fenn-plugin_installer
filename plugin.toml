@@ -1,0 +1,16 @@
+id          = "plugin-installer"
+name        = "Plugin Installer"
+icon        = "storefront"
+size        = "wide"
+run         = ["python", "main.py"]
+mode        = "live"
+page_size   = [640, 480]
+hotkey      = "ctrl+alt+KeyI"
+description = "Browse, search, inspect, and 1-click install reviewed Fenn marketplace plugins directly from the notch and taskbar."
+author      = "Oscar"
+version     = "1.0.0"
+
+[taskbar]
+preview_width = 300
+popup_width   = 440
+popup_height  = 460

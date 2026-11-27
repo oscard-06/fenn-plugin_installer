@@ -1,0 +1,57 @@
+"""Plugin Installer package for Fenn: live marketplace client, settings state, and views."""
+
+from .marketplace import (
+    AvatarCache,
+    ConvexMarketplaceClient,
+    NetworkError,
+    default_plugins_dir,
+    scan_installed_plugins,
+)
+from .models import (
+    BAR_MODES,
+    CATEGORIES,
+    PAGE_TABS,
+    POPUP_TABS,
+    SORT_MODES,
+    SURFACE_FILTERS,
+    SYNC_INTERVAL_CHOICES,
+    InstalledPlugin,
+    MarketplacePlugin,
+    PluginDetail,
+    PluginRowView,
+    PluginVersion,
+    RelatedPlugin,
+    SchemaMismatchError,
+    StoreSnapshot,
+    build_fenn_install_uri,
+    compare_versions,
+)
+from .state import DEFAULT_VISIBLE_LIMIT, SCHEMA_CHANGED_BANNER, StoreController
+
+__all__ = [
+    "AvatarCache",
+    "BAR_MODES",
+    "CATEGORIES",
+    "ConvexMarketplaceClient",
+    "DEFAULT_VISIBLE_LIMIT",
+    "InstalledPlugin",
+    "MarketplacePlugin",
+    "NetworkError",
+    "PAGE_TABS",
+    "POPUP_TABS",
+    "PluginDetail",
+    "PluginRowView",
+    "PluginVersion",
+    "RelatedPlugin",
+    "SCHEMA_CHANGED_BANNER",
+    "SORT_MODES",
+    "SURFACE_FILTERS",
+    "SYNC_INTERVAL_CHOICES",
+    "SchemaMismatchError",
+    "StoreController",
+    "StoreSnapshot",
+    "build_fenn_install_uri",
+    "compare_versions",
+    "default_plugins_dir",
+    "scan_installed_plugins",
+]
