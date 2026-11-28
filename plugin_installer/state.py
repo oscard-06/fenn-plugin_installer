@@ -130,9 +130,10 @@ class StoreController:
             else 10
         )
         self.taskbar_enabled: bool = bool(prefs.get("taskbar_enabled", True))
-        self.bar_mode: str = prefs.get("bar_mode", "Standard")
+        self.taskbar_only_on_updates: bool = bool(prefs.get("taskbar_only_on_updates", True))
+        self.bar_mode: str = prefs.get("bar_mode", "Updates only")
         if self.bar_mode not in BAR_MODES:
-            self.bar_mode = "Standard"
+            self.bar_mode = "Updates only"
         self.show_avatars: bool = bool(prefs.get("show_avatars", True))
 
         self.search_query: str = ""
@@ -181,6 +182,7 @@ class StoreController:
                 "auto_sync": self.auto_sync,
                 "sync_interval_mins": self.sync_interval_mins,
                 "taskbar_enabled": self.taskbar_enabled,
+                "taskbar_only_on_updates": self.taskbar_only_on_updates,
                 "bar_mode": self.bar_mode,
                 "show_avatars": self.show_avatars,
             },
@@ -371,6 +373,18 @@ class StoreController:
         self.taskbar_enabled = bool(enabled)
         self._save_settings()
 
+    def set_taskbar_only_on_updates(self, enabled: bool) -> None:
+        self.taskbar_only_on_updates = bool(enabled)
+        self._save_settings()
+
+    def should_show_taskbar(self, snap: StoreSnapshot, popup_open: bool = False) -> bool:
+        """Returns whether the taskbar item should stay visible right now."""
+        if not self.host_taskbar_available or not self.taskbar_enabled:
+            return False
+        if not self.taskbar_only_on_updates:
+            return True
+        return snap.updates_count > 0 or popup_open
+
     def set_bar_mode(self, mode: str) -> None:
         if mode in BAR_MODES:
             self.bar_mode = mode
@@ -504,6 +518,7 @@ class StoreController:
             auto_sync=self.auto_sync,
             sync_interval_mins=self.sync_interval_mins,
             taskbar_enabled=self.taskbar_enabled,
+            taskbar_only_on_updates=self.taskbar_only_on_updates,
             bar_mode=self.bar_mode,
             show_avatars=self.show_avatars,
             host_taskbar_available=self.host_taskbar_available,

@@ -1076,6 +1076,11 @@ def _build_settings_view(snap: StoreSnapshot) -> list[dict[str, Any]]:
             value=snap.taskbar_enabled,
             label="Show Plugin Installer on Fenn taskbar",
         ),
+        fenn.toggle(
+            "sett:taskbar_only_on_updates",
+            value=snap.taskbar_only_on_updates,
+            label="Only show taskbar icon when updates are available",
+        ),
         fenn.row(
             [
                 fenn.text("Taskbar pill style"),
@@ -1095,6 +1100,25 @@ def _build_settings_view(snap: StoreSnapshot) -> list[dict[str, Any]]:
                 wrap=True,
             )
         )
+    elif snap.taskbar_enabled and snap.taskbar_only_on_updates:
+        if not snap.check_updates:
+            taskbar_items.append(
+                fenn.text(
+                    "Update checks are disabled above, so the taskbar icon will stay hidden.",
+                    size="small",
+                    color="orange",
+                    wrap=True,
+                )
+            )
+        elif snap.updates_count == 0:
+            taskbar_items.append(
+                fenn.text(
+                    "Hidden on taskbar right now because all installed plugins are up to date.",
+                    size="small",
+                    color="dim",
+                    wrap=True,
+                )
+            )
 
     sync_items: list[dict[str, Any]] = [
         fenn.toggle(

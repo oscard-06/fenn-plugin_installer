@@ -4,7 +4,7 @@
 
 **Browse, inspect, update, and 1-click install live community and official plugins from fenn.click directly inside Fenn.**
 
-[![Version](https://img.shields.io/badge/Version-1.0.0-7C5CFF?style=flat-square)](#versioning)
+[![Version](https://img.shields.io/badge/Version-1.1.0-7C5CFF?style=flat-square)](#versioning)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows)](https://fenn.click)
 [![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(stdlib%20only)-2EA043?style=flat-square)](#quick-start)
@@ -97,7 +97,7 @@ Switch cleanly between Notch (`Store`, `Installed`, `Updates`, `Settings`) and t
 Every setting is persisted in `FENN_DATA_DIR/settings.json` and available from the Notch **Settings** tab (with quick shortcuts from the Taskbar popup and right-click menu):
 
 - **Updates & Live Sync**: Toggle `Check installed plugins for live updates`, toggle `Auto-sync live catalogue when opening Store surfaces`, and pick an auto-sync threshold (`5m`, `10m`, `30m`, or `Manual`).
-- **Taskbar Integration**: Toggle `Show Plugin Installer on Fenn taskbar` (immediately clears or restores the bar pill, preview, and popup) and switch pill styles between `Standard`, `Updates only`, and `Minimal`.
+- **Taskbar Integration**: Toggle `Show Plugin Installer on Fenn taskbar`, toggle `Only show taskbar icon when updates are available` (enabled by default so the taskbar stays clean until updates are ready), and switch pill styles between `Standard`, `Updates only` (default), and `Minimal`.
 - **Privacy & Cache**: Toggle `Load developer avatars from GitHub and fenn.click`, inspect cached counts and plugins directory path, trigger `Sync Now`, open `%APPDATA%\Fenn\plugins`, or `Clear Cache`.
 
 <details>

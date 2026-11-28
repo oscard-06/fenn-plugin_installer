@@ -364,7 +364,15 @@ class TestControllerSettingsAndViews(unittest.TestCase):
         self._assert_renderer_invariants(settings_tree)
         setting_ids = {n["id"] for n in _collect_nodes(settings_tree) if "id" in n}
         self.assertTrue(
-            {"sett:check_updates", "sett:taskbar_enabled", "sett:auto_sync", "sett:bar_mode", "sett:sync_interval", "sett:show_avatars"}.issubset(setting_ids)
+            {
+                "sett:check_updates",
+                "sett:taskbar_enabled",
+                "sett:taskbar_only_on_updates",
+                "sett:auto_sync",
+                "sett:bar_mode",
+                "sett:sync_interval",
+                "sett:show_avatars",
+            }.issubset(setting_ids)
         )
 
         ctrl.set_bar_mode("Minimal")
@@ -447,6 +455,99 @@ class TestControllerSettingsAndViews(unittest.TestCase):
 
         ctrl.clear_cache()
         self.assertEqual(ctrl.build_snapshot().total_count, 0)
+
+    def test_taskbar_only_on_updates_visibility_and_persistence(self) -> None:
+        now_ms = 1_795_500_000_000
+        plugin_v1 = parse_marketplace_plugin(
+            _sample_raw_plugin("volume-mixer", "Volume Mixer", version="1.0.0", category="Media"),
+            now_ms,
+        )
+        plugin_v2 = parse_marketplace_plugin(
+            _sample_raw_plugin("volume-mixer", "Volume Mixer", version="1.1.0", category="Media"),
+            now_ms,
+        )
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        installed_root = Path(tmp.name) / "plugins"
+        installed_root.mkdir()
+        (installed_root / "volume-mixer").mkdir()
+        (installed_root / "volume-mixer" / "plugin.toml").write_text(
+            'id = "volume-mixer"\nname = "Volume Mixer"\nversion = "1.0.0"\n[taskbar]\npopup_width = 400\n',
+            encoding="utf-8",
+        )
+        store = MemoryStore()
+        client = FakeClient(plugins=[plugin_v1])
+        ctrl = StoreController(
+            client=client,
+            avatars=AvatarCache(tmp.name),
+            store=store,
+            scanner=lambda: scan_installed_plugins([installed_root]),
+            clock=lambda: 1_795_500_000.0,
+            plugins_dir=str(installed_root),
+        )
+        ctrl.fetch_catalog_sync()
+
+        snap = ctrl.build_snapshot()
+        self.assertTrue(snap.taskbar_only_on_updates)
+        self.assertEqual(snap.bar_mode, "Updates only")
+        self.assertEqual(snap.updates_count, 0)
+        self.assertFalse(ctrl.should_show_taskbar(snap))
+        self.assertTrue(ctrl.should_show_taskbar(snap, popup_open=True))
+
+        ctrl.set_taskbar_only_on_updates(False)
+        always_snap = ctrl.build_snapshot()
+        self.assertFalse(always_snap.taskbar_only_on_updates)
+        self.assertTrue(ctrl.should_show_taskbar(always_snap))
+
+        ctrl.set_taskbar_only_on_updates(True)
+        snap = ctrl.build_snapshot()
+        self.assertTrue(snap.taskbar_only_on_updates)
+        self.assertFalse(ctrl.should_show_taskbar(snap))
+
+        ctrl.set_tab("Settings")
+        settings_tree = build_page(ctrl.build_snapshot(), 608, 432)
+        self._assert_renderer_invariants(settings_tree)
+        self.assertIn(
+            "Hidden on taskbar right now because all installed plugins are up to date.",
+            [n.get("text", "") for n in _collect_nodes(settings_tree)],
+        )
+
+        # Reloading retains the option and shows the taskbar item once updates arrive.
+        client.plugins = [plugin_v2]
+        reloaded = StoreController(
+            client=client,
+            avatars=AvatarCache(tmp.name),
+            store=store,
+            scanner=lambda: scan_installed_plugins([installed_root]),
+            clock=lambda: 1_795_500_000.0,
+            plugins_dir=str(installed_root),
+        )
+        self.assertTrue(reloaded.taskbar_only_on_updates)
+        reloaded.fetch_catalog_sync()
+        upd_snap = reloaded.build_snapshot()
+        self.assertEqual(upd_snap.updates_count, 1)
+        self.assertTrue(reloaded.should_show_taskbar(upd_snap))
+
+        # Global taskbar toggle or host unavailability still hides the taskbar item even with updates.
+        reloaded.set_taskbar_enabled(False)
+        self.assertFalse(reloaded.should_show_taskbar(reloaded.build_snapshot(), popup_open=True))
+        reloaded.set_taskbar_enabled(True)
+        reloaded.host_taskbar_available = False
+        self.assertFalse(reloaded.should_show_taskbar(reloaded.build_snapshot(), popup_open=True))
+
+        # Disabling update checks while auto-hide is enabled keeps the icon hidden and explains why.
+        reloaded.host_taskbar_available = True
+        reloaded.set_check_updates(False)
+        quiet_snap = reloaded.build_snapshot()
+        self.assertEqual(quiet_snap.updates_count, 0)
+        self.assertFalse(reloaded.should_show_taskbar(quiet_snap))
+        reloaded.set_tab("Settings")
+        quiet_settings = build_page(reloaded.build_snapshot(), 608, 432)
+        self._assert_renderer_invariants(quiet_settings)
+        self.assertIn(
+            "Update checks are disabled above, so the taskbar icon will stay hidden.",
+            [n.get("text", "") for n in _collect_nodes(quiet_settings)],
+        )
 
 
 if __name__ == "__main__":

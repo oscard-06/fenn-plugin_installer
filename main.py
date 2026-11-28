@@ -101,7 +101,7 @@ def main() -> None:
             )
             _emit_dedup("page", {"type": "page", "view": page_view, "actions": PAGE_ACTIONS})
 
-        if app.taskbar and controller.taskbar_enabled:
+        if controller.should_show_taskbar(snap, popup_open=app.popup_open):
             app.bar(
                 segments=build_bar(snap),
                 tooltip=snap.status_note or "Plugin Installer · fenn.click",
@@ -343,6 +343,11 @@ def main() -> None:
             start_catalog_fetch(force=True)
         render(force_popup=True)
 
+    @app.on_message("popup_close")
+    def on_popup_close(msg: dict[str, Any]) -> None:
+        del msg
+        render()
+
     @app.on_message("preview_open")
     def on_preview_open(msg: dict[str, Any]) -> None:
         del msg
@@ -453,6 +458,11 @@ def main() -> None:
 
         if eid == "sett:taskbar_enabled":
             controller.set_taskbar_enabled(bool(val))
+            render()
+            return
+
+        if eid == "sett:taskbar_only_on_updates":
+            controller.set_taskbar_only_on_updates(bool(val))
             render()
             return
 

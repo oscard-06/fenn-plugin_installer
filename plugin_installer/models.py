@@ -178,6 +178,7 @@ class StoreSnapshot:
     auto_sync: bool
     sync_interval_mins: int
     taskbar_enabled: bool
+    taskbar_only_on_updates: bool
     bar_mode: str
     show_avatars: bool
     host_taskbar_available: bool
